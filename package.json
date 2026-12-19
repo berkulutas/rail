@@ -1,0 +1,14 @@
+{
+  "name": "rail",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}
