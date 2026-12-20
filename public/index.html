@@ -470,6 +470,7 @@ function applyState(st) {
       .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
       .map((p) => ({
         id: p.id,
+        defaultTarget: p.defaultTarget,
         name: typeof p.name === 'string' && p.name ? p.name : p.id,
         lat: Number(p.lat),
         lon: Number(p.lon),
@@ -569,6 +570,8 @@ function toggleRemember(on) {
 
 function deriveTarget(originId) {
   if (S.userTarget && S.userTarget !== originId && TARGETS.includes(S.userTarget)) return S.userTarget;
+  const preferred = getPlace(originId)?.defaultTarget;
+  if (TARGETS.includes(preferred) && preferred !== originId) return preferred;
   if (originId === 'a' || originId === 'ka') return 'b';
   if (originId === 'b' || originId === 'da') return 'a';
   if (S.lastTarget && S.lastTarget !== originId && TARGETS.includes(S.lastTarget)) return S.lastTarget;
