@@ -1,0 +1,16 @@
+services:
+  rail:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:8794}
+    ports: ['${WEB_BIND_IP:-127.0.0.1}:8794:8794']
+    volumes: ['state:/app/data']
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'fetch("http://localhost:8794/health").then(r=>process.exit(r.ok?0:1))']
+      interval: 20s
+      timeout: 5s
+      start_period: 5s
+volumes:
+  state:

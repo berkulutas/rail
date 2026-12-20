@@ -1,0 +1,1713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rail</title>
+<meta name="description" content="Personal regional rail assistant">
+<meta name="theme-color" content="#fafafa" id="meta-theme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rail">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('rail_theme_v1');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+  --bg:#fafafa; --fg:#09090b; --card:#ffffff; --muted:#71717a; --border:#e4e4e7; --muted-bg:#f4f4f5;
+  --primary:#18181b; --primary-fg:#fafafa;
+  --danger:#b91c1c; --danger-bg:#fef2f2; --warn:#a16207; --warn-bg:#fefce8; --ok:#15803d; --ok-bg:#f0fdf4;
+  --accent:#52525b; --accent-soft:#f4f4f5; --accent-border:#d4d4d8;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04);
+}
+:root[data-theme="dark"]{
+  --bg:#09090b; --fg:#fafafa; --card:#111113; --muted:#a1a1aa; --border:#27272a; --muted-bg:#18181b;
+  --primary:#fafafa; --primary-fg:#09090b;
+  --danger:#fca5a5; --danger-bg:#2a1215; --warn:#fcd34d; --warn-bg:#2a2110; --ok:#86efac; --ok-bg:#10261a;
+  --accent:#a1a1aa; --accent-soft:#18181b; --accent-border:#3f3f46;
+  --shadow:none;
+}
+#app.to-a{--accent:#1d4ed8;--accent-soft:#eff6ff;--accent-border:#93c5fd}
+#app.to-b{--accent:#c2410c;--accent-soft:#fff7ed;--accent-border:#fdba74}
+:root[data-theme="dark"] #app.to-a{--accent:#7dd3fc;--accent-soft:#0f1c2e;--accent-border:#1e4a6b}
+:root[data-theme="dark"] #app.to-b{--accent:#fdba74;--accent-soft:#2a1a0e;--accent-border:#7c3f16}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+h1,h2,h3,p{margin:0}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 14px calc(26px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 2px 10px;background:var(--bg);border-bottom:1px solid transparent}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.logo{width:22px;height:22px;border-radius:7px;background:var(--fg);position:relative;flex-shrink:0}
+.logo:after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.brand .logo{border-left:5px solid var(--accent)}
+.top-right{display:flex;align-items:center;gap:8px;min-width:0}
+.dir-pill{display:inline-flex;align-items:center;gap:4px;max-width:150px;padding:4px 9px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden}
+.dir-name{overflow:hidden;text-overflow:ellipsis}
+.dir-arrow{flex-shrink:0}
+.icon-btn{flex-shrink:0;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;line-height:1.4}
+.main{flex:1;padding-top:12px}
+.foot{margin-top:22px;padding:14px 4px 0;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.6;text-align:center}
+.foot p+p{margin-top:3px}
+.foot a{text-underline-offset:2px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.card.center{text-align:center;padding:24px 16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.section-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.card h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;text-align:center}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--muted);padding-left:8px;padding-right:8px}
+.btn-sm{min-height:30px;padding:4px 10px;font-size:12.5px;border-radius:8px}
+.btn-danger{color:var(--danger)}
+.btn-board{flex-shrink:0;min-height:32px;padding:5px 12px;font-size:12.5px;border-radius:8px;background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
+.banner{padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.4;margin:8px 0;overflow-wrap:anywhere}
+.banner.critical{background:var(--danger-bg);color:var(--danger)}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+.inline-msg{font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.inline-msg.error{color:var(--danger)}
+.field{margin-top:12px}
+.label{font-size:12.5px;font-weight:600;margin-bottom:6px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:550;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.chip:disabled{opacity:.45}
+.loc-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.check{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding-top:12px;border-top:1px solid var(--border);cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;flex-shrink:0;accent-color:var(--accent)}
+.check-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.check-title{font-size:13px;font-weight:600}
+.plan{margin-top:4px}
+.empty{padding:20px 14px;text-align:center}
+.empty p+p{margin-top:5px}
+.route-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:12px 12px 6px;margin-bottom:10px;box-shadow:var(--shadow)}
+.route-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px dashed var(--border)}
+.route-times{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.route-times strong{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.route-meta{text-align:right;font-size:12px;color:var(--muted);line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.leg{padding:9px 0}
+.leg-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mode{font-size:10.5px;font-weight:700;letter-spacing:.03em;border:1px solid var(--border);background:var(--muted-bg);border-radius:6px;padding:1px 6px;color:var(--muted);line-height:1.35;flex-shrink:0}
+.mode-train,.mode-tram,.mode-subway,.mode-bus{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}
+.mode-walk{border-style:dashed}
+.leg-line{font-size:13.5px;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.leg-times{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.leg-stations{display:flex;gap:8px;margin-top:7px}
+.rail-dots{display:flex;flex-direction:column;align-items:center;width:10px;flex-shrink:0;padding-top:5px}
+.dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);background:var(--card)}
+.dot.end{background:var(--accent)}
+.dash{flex:1;width:2px;min-height:12px;background:var(--border);margin:2px 0}
+.station-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.station-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.station-name{font-size:13.5px;overflow-wrap:anywhere;min-width:0}
+.platform{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
+.leg-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:650;line-height:1.5;border-radius:999px;padding:1px 8px;border:1px solid var(--border);color:var(--muted);background:var(--muted-bg);white-space:nowrap;flex-shrink:0}
+.badge-live,.badge-ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.badge-stale,.badge-warn{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.badge-late{color:var(--danger);background:var(--danger-bg);border-color:transparent}
+.leg.cancelled .leg-line,.leg.cancelled .leg-times{text-decoration:line-through;opacity:.75}
+.leg-walk-route{margin-top:5px;padding-left:2px}
+.alert-text{margin-top:7px;font-size:12.5px;line-height:1.45;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.transfer{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;color:var(--muted);background:var(--muted-bg);border-radius:8px;padding:5px 9px;overflow-wrap:anywhere}
+.transfer.warn{background:var(--warn-bg);color:var(--warn)}
+.transfer.critical{background:var(--danger-bg);color:var(--danger);font-weight:600}
+.updated{margin-top:8px;text-align:center}
+.active-card{padding:14px}
+.active-card.busy{opacity:.9}
+.active-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.active-title{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:2px;overflow-wrap:anywhere}
+.active-stops{margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
+.stop-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0}
+.stop-row+.stop-row{border-top:1px dashed var(--border)}
+.stop-main{min-width:0}
+.stop-label{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+.stop-name{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.stop-side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0}
+.stop-time{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.active-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:4px 0 2px}
+.next-block{margin-top:10px;background:var(--muted-bg);border-radius:11px;padding:10px 11px}
+.next-body{margin-top:5px}
+.next-main{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.next-main .leg-line{font-size:14px}
+.next-sub{margin-top:3px;overflow-wrap:anywhere}
+.risk{display:flex;align-items:flex-start;gap:9px;margin-top:10px;border-radius:11px;padding:10px 11px;background:var(--muted-bg)}
+.risk-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);margin-top:5px;flex-shrink:0}
+.risk-title{font-size:13px;font-weight:700}
+.risk-text{font-size:12.5px;line-height:1.45;margin-top:1px;overflow-wrap:anywhere}
+.risk.ok{background:var(--ok-bg)}
+.risk.ok .risk-dot{background:var(--ok)}
+.risk.ok .risk-title{color:var(--ok)}
+.risk.warn{background:var(--warn-bg)}
+.risk.warn .risk-dot{background:var(--warn)}
+.risk.warn .risk-title{color:var(--warn)}
+.risk.critical{background:var(--danger-bg)}
+.risk.critical .risk-dot{background:var(--danger)}
+.risk.critical .risk-title{color:var(--danger)}
+.action-row{margin-top:12px}
+.action-row .btn{flex:1 1 auto}
+.later{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.later h3{font-size:13px;font-weight:650;margin-bottom:2px}
+.later-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.later-row+.later-row{border-top:1px dashed var(--border)}
+.later-info{min-width:0}
+.later-line{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.missed{margin-top:4px}
+.notif-card{margin-top:4px}
+.pair-card{margin-top:16px}
+.pair-card h2{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.pair-card p{margin-top:6px}
+.pair-form{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.pair-form label{font-size:12.5px;font-weight:600}
+.pair-form input{width:100%;min-height:42px;border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:15px;letter-spacing:.02em}
+.pair-form input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pair-form .btn{width:100%}
+.noscript{margin:16px;padding:12px;border:1px solid var(--border);border-radius:10px}
+@media (prefers-reduced-motion: no-preference){.btn{transition:transform .06s ease,background-color .12s ease}}
+summary{cursor:pointer;font-size:14px;font-weight:550;padding:9px 0}.settings{margin-bottom:8px}.loc-card .check{display:inline-flex;margin-right:12px;vertical-align:top}.route-card .route-summary{padding:10px 14px;color:var(--accent);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div id="app">
+  <main class="main">
+    <section class="card center"><p class="muted" role="status">Loading…</p></section>
+  </main>
+</div>
+<noscript><p class="noscript">Rail needs JavaScript enabled.</p></noscript>
+<script>
+'use strict';
+
+const TZ = 'Europe/Berlin';
+const TARGETS = ['a', 'b'];
+const POLL_MS = 45000;
+const LS_THEME = 'rail_theme_v1';
+const LS_REMEMBER = 'rail_remember_v1';
+const LS_SAVED = 'rail_saved_v1';
+
+const S = {
+  view: 'loading',
+  theme: 'light',
+  places: [],
+  key: '',
+  subscribed: false,
+  active: null,
+  from: null,
+  to: null,
+  originKind: null,
+  userTarget: null,
+  lastTarget: null,
+  locatedId: null,
+  geo: 'idle',
+  locMsg: '',
+  remember: false,
+  routes: [],
+  at: 0,
+  planError: '',
+  planStale: false,
+  planFor: null,
+  busy: false,
+  boardBusy: false,
+  boardError: '',
+  missedRoutes: [],
+  missedAt: 0,
+  missedFor: '',
+  missedBusy: false,
+  missedLoaded: false,
+  missedError: '',
+  stateError: false,
+  notifMsg: '',
+  notifErr: false,
+  pushBusy: false,
+  pairCode: '',
+  pairError: '',
+  pairBusy: false,
+  fatalError: '',
+  polling: false,
+  reg: null,
+  stopBusy: false,
+};
+
+let pollTimer = null;
+let planSeq = 0;
+let lastRenderKey = null;
+const appEl = document.getElementById('app');
+
+const LS = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} },
+  del(k) { try { window.localStorage.removeItem(k); } catch (_) {} },
+};
+
+let timeFmt = null;
+try {
+  timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ });
+} catch (_) {
+  try { timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+  catch (__) { timeFmt = null; }
+}
+
+function fmtTime(ms) {
+  if (!Number.isFinite(ms)) return '--:--';
+  const d = new Date(ms);
+  if (!Number.isFinite(d.getTime())) return '--:--';
+  if (timeFmt) return timeFmt.format(d);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function fmtDur(ms) {
+  if (!Number.isFinite(ms)) return '—';
+  const total = Math.max(0, Math.round(ms / 60000));
+  if (total === 0) return '<1 min';
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h) return m ? `${h} h ${String(m).padStart(2, '0')} min` : `${h} h`;
+  return `${total} min`;
+}
+
+function fmtInPlain(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return 'now';
+  if (ms < 60000) return '<1 min';
+  if (ms < 3600000) return `${Math.ceil(ms / 60000)} min`;
+  return fmtDur(ms);
+}
+
+function fmtIn(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return 'now';
+  return `in ${fmtInPlain(ms)}`;
+}
+
+function h(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = String(v);
+      else if (k === 'dataset') { for (const [dk, dv] of Object.entries(v)) n.dataset[dk] = String(dv); }
+      else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden') n[k] = Boolean(v);
+      else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+      else if (k === 'value') n.value = String(v);
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c == null || c === false || c === true || c === '') continue;
+    n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+
+function getPlace(id) {
+  if (typeof id !== 'string') return null;
+  return S.places.find((p) => p && p.id === id) || null;
+}
+
+function placeName(id, fallback) {
+  const p = getPlace(id);
+  if (p && typeof p.name === 'string' && p.name.trim()) return p.name;
+  return fallback == null ? '' : String(fallback);
+}
+
+function targetIdOf(id) {
+  return id === 'a' || id === 'b' ? id : '';
+}
+
+function isWalk(leg) {
+  return !leg || typeof leg.trip !== 'string' || leg.trip.trim() === '';
+}
+
+function validActive(a) {
+  if (!a || !a.route || !Array.isArray(a.route.legs)) return null;
+  if (!Number.isInteger(a.index) || a.index < 0 || a.index >= a.route.legs.length) return null;
+  return a;
+}
+
+function identity(a) {
+  return a && a.route ? `${a.route.id}:${a.index}` : '';
+}
+
+function directionId() {
+  if (S.active && S.active.route) {
+    const t = targetIdOf(S.active.route.to);
+    if (t) return t;
+  }
+  return targetIdOf(S.to);
+}
+
+function effTimes(leg, stale) {
+  if (!leg) return { dep: NaN, arr: NaN };
+  const dep = stale
+    ? (Number.isFinite(leg.sd) ? leg.sd : leg.dep)
+    : (Number.isFinite(leg.dep) ? leg.dep : leg.sd);
+  const arr = stale
+    ? (Number.isFinite(leg.sa) ? leg.sa : leg.arr)
+    : (Number.isFinite(leg.arr) ? leg.arr : leg.sa);
+  return { dep, arr };
+}
+
+function delayMinutes(leg, fresh) {
+  if (!fresh || !leg || isWalk(leg)) return 0;
+  let diff = 0;
+  if (Number.isFinite(leg.arr) && Number.isFinite(leg.sa)) diff = leg.arr - leg.sa;
+  else if (Number.isFinite(leg.dep) && Number.isFinite(leg.sd)) diff = leg.dep - leg.sd;
+  if (Math.abs(diff) < 60000) return 0;
+  return Math.round(diff / 60000);
+}
+
+function modeOf(leg) {
+  if (['BUS','TRAM','SUBWAY'].includes(leg?.mode)) return {key:leg.mode.toLowerCase(),label:leg.mode[0]+leg.mode.slice(1).toLowerCase()};
+  const line = String(leg && leg.line ? leg.line : '');
+  const s = line.toLowerCase();
+  if (/^m\d|tram|streetcar/.test(s)) return { key: 'tram', label: 'Tram' };
+  if (/^u\d|subway|underground|metro/.test(s)) return { key: 'subway', label: 'Subway' };
+  if (/^b\d|bus/.test(s)) return { key: 'bus', label: 'Bus' };
+  return { key: 'train', label: 'Train' };
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme) {
+  S.theme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = S.theme;
+  LS.set(LS_THEME, S.theme);
+  const meta = document.getElementById('meta-theme');
+  if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#09090b' : '#fafafa');
+}
+
+function initTheme() {
+  const saved = LS.get(LS_THEME);
+  let prefers = false;
+  try { prefers = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : (prefers ? 'dark' : 'light'));
+}
+
+function toggleTheme() {
+  applyTheme(S.theme === 'dark' ? 'light' : 'dark');
+  render();
+}
+
+/* ---------- API ---------- */
+
+async function api(action, body) {
+  let res;
+  try {
+    res = await fetch('/api/' + action, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+  } catch (_) {
+    const err = new Error('Network unavailable. Check your connection.');
+    err.status = 0;
+    err.action = action;
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    const msg = data && typeof data.error === 'string' && data.error ? data.error : `Request failed (${res.status}).`;
+    const err = new Error(msg);
+    err.status = res.status;
+    err.action = action;
+    throw err;
+  }
+  return data && typeof data === 'object' ? data : {};
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => { poll(); }, POLL_MS);
+}
+
+function handleAuth(e) {
+  if (!e || e.status !== 401) return false;
+  stopPolling();
+  S.view = 'pair';
+  S.active = null;
+  S.routes = [];
+  S.at = 0;
+  S.planError = '';
+  S.planStale = false;
+  S.missedRoutes = [];
+  S.missedAt = 0;
+  S.missedFor = '';
+  S.missedLoaded = false;
+  S.missedError = '';
+  S.missedBusy = false;
+  S.boardBusy = false;
+  S.stopBusy = false;
+  S.pushBusy = false;
+  S.pairBusy = false;
+  S.pairCode = '';
+  S.pairError = e.action === 'pair' ? (e.message || 'Pairing failed.') : 'Pairing expired. Enter the pairing code again.';
+  render();
+  return true;
+}
+
+function applyState(st) {
+  if (st && Array.isArray(st.places)) {
+    S.places = st.places
+      .filter((p) => p && typeof p === 'object' && typeof p.id === 'string')
+      .map((p) => ({
+        id: p.id,
+        name: typeof p.name === 'string' && p.name ? p.name : p.id,
+        lat: Number(p.lat),
+        lon: Number(p.lon),
+      }));
+  }
+  if (st && typeof st.key === 'string') S.key = st.key;
+  if (st) S.subscribed = !!st.subscribed;
+  setActive(validActive(st ? st.active : null));
+}
+
+function setActive(next) {
+  const oldId = identity(S.active);
+  S.active = next;
+  const newId = identity(next);
+  if (oldId !== newId) {
+    S.missedRoutes = [];
+    S.missedAt = 0;
+    S.missedFor = '';
+    S.missedLoaded = false;
+    S.missedError = '';
+    S.missedBusy = false;
+    S.boardError = '';
+    S.stateError = false;
+  }
+  if (next && next.route) {
+    const t = targetIdOf(next.route.to);
+    if (t) {
+      S.lastTarget = t;
+      S.to = t;
+      S.userTarget = null;
+      if (S.from === S.to) S.from = null;
+    }
+  }
+}
+
+/* ---------- remembered location ---------- */
+
+function loadSaved() {
+  if (!S.remember) return null;
+  const raw = LS.get(LS_SAVED);
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved.from !== 'string' || !getPlace(saved.from)) return null;
+    if (!TARGETS.includes(saved.to) || saved.from === saved.to) return null;
+    return { from: saved.from, to: saved.to };
+  } catch (_) { return null; }
+}
+
+function saveRemember(from, to) {
+  if (!S.remember) return;
+  const f = from === undefined ? S.from : from;
+  const t = to === undefined ? S.to : to;
+  if (!f || !t || f === t || !getPlace(f) || !TARGETS.includes(t)) return;
+  LS.set(LS_SAVED, JSON.stringify({ from: f, to: t }));
+}
+
+function resetSelection() {
+  S.from = null;
+  S.to = null;
+  S.userTarget = null;
+  S.lastTarget = null;
+  S.originKind = null;
+  S.locatedId = null;
+  S.locMsg = '';
+  S.geo = 'idle';
+  S.routes = [];
+  S.at = 0;
+  S.planError = '';
+  S.planStale = false;
+  S.planFor = null;
+  S.boardError = '';
+  planSeq += 1;
+}
+
+function applySavedSelection() {
+  if (S.active) return;
+  const saved = loadSaved();
+  if (!saved) return;
+  S.from = saved.from;
+  S.to = saved.to;
+  S.lastTarget = saved.to;
+  S.originKind = 'remembered';
+}
+
+function toggleRemember(on) {
+  S.remember = !!on;
+  if (S.remember) {
+    LS.set(LS_REMEMBER, '1');
+    saveRemember();
+  } else {
+    LS.del(LS_REMEMBER);
+    LS.del(LS_SAVED);
+  }
+  render();
+}
+
+function deriveTarget(originId) {
+  if (S.userTarget && S.userTarget !== originId && TARGETS.includes(S.userTarget)) return S.userTarget;
+  if (originId === 'a' || originId === 'ka') return 'b';
+  if (originId === 'b' || originId === 'da') return 'a';
+  if (S.lastTarget && S.lastTarget !== originId && TARGETS.includes(S.lastTarget)) return S.lastTarget;
+  if (S.to && S.to !== originId && TARGETS.includes(S.to)) return S.to;
+  return null;
+}
+
+function pickOrigin(id) {
+  if (S.active || !getPlace(id)) return;
+  S.from = id;
+  S.originKind = 'manual';
+  S.locatedId = null;
+  S.geo = 'idle';
+  S.locMsg = '';
+  if (S.userTarget === id) S.userTarget = null;
+  S.to = deriveTarget(id);
+  if (S.to === id) S.to = null;
+  S.routes = [];
+  S.at = 0;
+  S.planError = '';
+  S.planStale = false;
+  S.planFor = null;
+  S.boardError = '';
+  if (S.remember) saveRemember();
+  if (S.to) plan();
+  else render();
+}
+
+function pickTarget(t) {
+  if (S.active || !TARGETS.includes(t)) return;
+  if (S.from === t) return;
+  S.userTarget = t;
+  S.lastTarget = t;
+  S.to = t;
+  S.routes = [];
+  S.at = 0;
+  S.planError = '';
+  S.planStale = false;
+  S.planFor = null;
+  S.boardError = '';
+  if (S.remember) saveRemember();
+  if (S.from && S.from !== t && getPlace(S.from)) plan();
+  else render();
+}
+
+/* ---------- device location (local only) ---------- */
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const rad = (x) => x * Math.PI / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function nearestPlace(lat, lon) {
+  let best = null;
+  for (const p of S.places) {
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon)) continue;
+    const distance = haversine(lat, lon, p.lat, p.lon);
+    if (!Number.isFinite(distance)) continue;
+    if (!best || distance < best.distance) best = { place: p, distance };
+  }
+  return best;
+}
+
+function locate() {
+  if (S.geo === 'locating' || S.active) return;
+  if (!navigator.geolocation) {
+    S.geo = 'idle';
+    S.locMsg = 'Location is not available in this browser. Choose a place below.';
+    render();
+    return;
+  }
+  S.geo = 'locating';
+  S.locMsg = '';
+  render();
+  let done = false;
+  const timer = setTimeout(() => {
+    if (done) return;
+    done = true;
+    S.geo = 'idle';
+    S.locMsg = 'Location is taking too long. Choose a place below.';
+    render();
+  }, 15000);
+  const finish = (fn) => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    fn();
+  };
+  try {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      finish(() => handleFix(pos));
+    }, (err) => {
+      finish(() => {
+        S.geo = 'idle';
+        S.locMsg = err && err.code === 1
+          ? 'Location permission was denied. Choose a place below.'
+          : 'Could not get your location. Choose a place below.';
+        render();
+      });
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 });
+  } catch (_) {
+    finish(() => {
+      S.geo = 'idle';
+      S.locMsg = 'Could not get your location. Choose a place below.';
+      render();
+    });
+  }
+}
+
+function handleFix(pos) {
+  const coords = pos && pos.coords ? pos.coords : null;
+  const lat = coords ? Number(coords.latitude) : NaN;
+  const lon = coords ? Number(coords.longitude) : NaN;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    S.geo = 'idle';
+    S.locMsg = 'Could not read your location. Choose a place below.';
+    render();
+    return;
+  }
+  const near = nearestPlace(lat, lon);
+  if (!near || near.distance > 1000) {
+    S.geo = 'idle';
+    S.locatedId = null;
+    S.locMsg = 'No saved place is within 1 km. Choose a place below.';
+    render();
+    return;
+  }
+  if (S.active) {
+    S.geo = 'ok';
+    S.locatedId = near.place.id;
+    render();
+    return;
+  }
+  S.geo = 'ok';
+  S.locatedId = near.place.id;
+  S.originKind = 'located';
+  S.from = near.place.id;
+  if (S.userTarget === S.from) S.userTarget = null;
+  S.to = deriveTarget(S.from);
+  if (S.to === S.from) S.to = null;
+  S.locMsg = `Nearest saved place: ${near.place.name} (${Math.round(near.distance)} m away).`;
+  S.routes = [];
+  S.at = 0;
+  S.planError = '';
+  S.planStale = false;
+  S.planFor = null;
+  S.boardError = '';
+  if (S.remember) saveRemember();
+  if (S.to) plan();
+  else render();
+}
+
+/* ---------- planning & polling ---------- */
+
+async function plan(opts) {
+  const silent = !!(opts && opts.silent);
+  if (!S.from || !S.to || S.from === S.to || !getPlace(S.from)) {
+    S.routes = [];
+    S.at = 0;
+    S.busy = false;
+    render();
+    return;
+  }
+  const seq = ++planSeq;
+  const pair = `${S.from}>${S.to}`;
+  S.planError = '';
+  S.boardError = '';
+  if (!silent) {
+    S.busy = true;
+    S.planStale = false;
+    S.routes = [];
+    S.at = 0;
+    S.planFor = pair;
+    render();
+  }
+  try {
+    const res = await api('plan', { from: S.from, to: S.to });
+    if (seq !== planSeq) return;
+    S.routes = Array.isArray(res.routes) ? res.routes : [];
+    S.at = Number.isFinite(res.at) ? res.at : Date.now();
+    S.planError = '';
+    S.planStale = false;
+    S.planFor = pair;
+    if (S.remember) saveRemember();
+  } catch (e) {
+    if (seq !== planSeq) return;
+    if (handleAuth(e)) return;
+    if (S.routes.length) {
+      S.planStale = true;
+      if (!silent) S.planError = e.message || 'Could not refresh journeys.';
+    } else {
+      S.planError = e.message || 'Could not load journeys.';
+    }
+  } finally {
+    if (seq === planSeq) {
+      S.busy = false;
+      render();
+    }
+  }
+}
+
+async function poll() {
+  if (S.polling || S.view !== 'app') return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  S.polling = true;
+  try {
+    let st;
+    try {
+      st = await api('state', {});
+    } catch (e) {
+      if (handleAuth(e)) return;
+      if (S.active) {
+        S.stateError = true;
+        render();
+      } else {
+        if (S.routes.length) S.planStale = true;
+        else if (S.from && S.to) S.planError = e.message || 'Could not refresh journeys.';
+        render();
+      }
+      return;
+    }
+    applyState(st);
+    S.stateError = false;
+    if (S.active) {
+      render();
+      if (S.missedLoaded && S.missedFor === identity(S.active)) await missed({ silent: true });
+    } else if (S.from && S.to && S.from !== S.to && getPlace(S.from)) {
+      await plan({ silent: true });
+    } else {
+      render();
+    }
+  } finally {
+    S.polling = false;
+  }
+}
+
+function resume() {
+  if (S.view !== 'app') return;
+  startPolling();
+  poll();
+}
+
+/* ---------- actions ---------- */
+
+async function board(route, index) {
+  if (S.boardBusy) return;
+  if (!route || typeof route.id !== 'string' || !Number.isInteger(index)) return;
+  S.boardBusy = true;
+  S.boardError = '';
+  render();
+  try {
+    const a = await api('board', { id: route.id, index });
+    setActive(validActive(a));
+    if (S.remember) saveRemember();
+  } catch (e) {
+    if (handleAuth(e)) return;
+    S.boardError = e.message || 'Could not board this service.';
+  } finally {
+    S.boardBusy = false;
+    render();
+  }
+}
+
+async function stopActive() {
+  if (S.stopBusy) return;
+  S.stopBusy = true;
+  S.boardError = '';
+  render();
+  try {
+    await api('stop', {});
+    setActive(null);
+    S.stopBusy = false;
+    if (S.from && S.to && S.from !== S.to && getPlace(S.from)) plan();
+    else render();
+  } catch (e) {
+    S.stopBusy = false;
+    if (handleAuth(e)) return;
+    S.boardError = e.message || 'Could not stop following.';
+    render();
+  }
+}
+
+async function missed(opts) {
+  const silent = !!(opts && opts.silent);
+  if (!S.active) return;
+  if (!silent) {
+    if (S.missedBusy) return;
+    S.missedBusy = true;
+    S.missedError = '';
+    S.boardError = '';
+    render();
+  }
+  try {
+    const res = await api('missed', {});
+    S.missedRoutes = Array.isArray(res.routes) ? res.routes : [];
+    S.missedAt = Number.isFinite(res.at) ? res.at : Date.now();
+    S.missedFor = identity(S.active);
+    S.missedLoaded = true;
+    S.missedError = '';
+  } catch (e) {
+    if (handleAuth(e)) return;
+    if (!silent) {
+      S.missedRoutes = [];
+      S.missedAt = 0;
+      S.missedFor = identity(S.active);
+      S.missedLoaded = true;
+      S.missedError = e.message || 'Could not find later journeys.';
+    }
+  } finally {
+    if (!silent) S.missedBusy = false;
+    render();
+  }
+}
+
+/* ---------- notifications ---------- */
+
+function pushSupported() {
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && (typeof window.Notification !== 'undefined');
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+async function ensureRegistration() {
+  if (!('serviceWorker' in navigator)) throw new Error('Service workers are not supported in this browser.');
+  let reg = S.reg;
+  if (!reg) {
+    reg = await navigator.serviceWorker.register('/sw.js');
+    S.reg = reg;
+  }
+  let timer = null;
+  try {
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('The service worker is not ready yet. Try again shortly.')), 8000);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  return reg;
+}
+
+async function enableAlerts() {
+  if (S.pushBusy) return;
+  S.pushBusy = true;
+  S.notifMsg = '';
+  S.notifErr = false;
+  render();
+  try {
+    if (!pushSupported()) {
+      throw new Error('Push notifications are not supported here. On iPhone, add Rail to your Home Screen first.');
+    }
+    if (!S.key) throw new Error('Notifications are not ready yet. Reload and try again.');
+    if (Notification.permission === 'denied') {
+      throw new Error('Notifications are blocked in this browser. Allow them in browser settings and try again.');
+    }
+    let perm = Notification.permission;
+    if (perm === 'default') perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('Notifications were not allowed. Enable them in browser settings and try again.');
+    const reg = await ensureRegistration();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const options = { userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(S.key) };
+      try {
+        sub = await reg.pushManager.subscribe(options);
+      } catch (err) {
+        const old = await reg.pushManager.getSubscription();
+        if (old) {
+          try { await old.unsubscribe(); } catch (_) {}
+          sub = await reg.pushManager.subscribe(options);
+        } else {
+          throw err;
+        }
+      }
+    }
+    if (!sub) throw new Error('Could not create a push subscription.');
+    await api('subscribe', { subscription: sub.toJSON() });
+    S.subscribed = true;
+    S.notifErr = false;
+    S.notifMsg = 'Alerts are on for this device.';
+  } catch (e) {
+    if (handleAuth(e)) return;
+    S.notifErr = true;
+    S.notifMsg = e.message || 'Could not turn on alerts.';
+  } finally {
+    S.pushBusy = false;
+    render();
+  }
+}
+
+async function testAlerts() {
+  if (S.pushBusy) return;
+  S.pushBusy = true;
+  S.notifMsg = '';
+  S.notifErr = false;
+  render();
+  try {
+    await api('test', {});
+    S.notifErr = false;
+    S.notifMsg = 'Test notification sent.';
+  } catch (e) {
+    if (handleAuth(e)) return;
+    S.notifErr = true;
+    S.notifMsg = e.message || 'Test notification failed.';
+  } finally {
+    S.pushBusy = false;
+    render();
+  }
+}
+
+async function disableAlerts() {
+  if (S.pushBusy) return;
+  S.pushBusy = true;
+  S.notifMsg = '';
+  S.notifErr = false;
+  render();
+  try {
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub) await sub.unsubscribe();
+      } catch (_) {}
+    }
+    await api('unsubscribe', {});
+    S.subscribed = false;
+    S.notifErr = false;
+    S.notifMsg = 'Alerts are off for this device.';
+  } catch (e) {
+    if (handleAuth(e)) return;
+    S.notifErr = true;
+    S.notifMsg = e.message || 'Could not disable alerts.';
+  } finally {
+    S.pushBusy = false;
+    render();
+  }
+}
+
+/* ---------- views ---------- */
+
+function headerView() {
+  const dir = directionId();
+  const dirName = dir ? placeName(dir, '') : '';
+  return h('header', { class: 'top' },
+    h('div', { class: 'brand' },
+      h('span', { class: 'logo', 'aria-hidden': 'true' }),
+      h('h1', { text: 'Rail' })
+    ),
+    h('div', { class: 'top-right' },
+      S.view === 'app' && dirName
+        ? h('span', { class: 'dir-pill', title: 'Direction' },
+            h('span', { class: 'dir-arrow', 'aria-hidden': 'true', text: '→' }),
+            h('span', { class: 'dir-name', text: dirName }))
+        : null,
+      h('button', {
+        id: 'theme',
+        class: 'icon-btn',
+        type: 'button',
+        onclick: toggleTheme,
+        'aria-label': S.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      }, S.theme === 'dark' ? 'Light' : 'Dark')
+    )
+  );
+}
+
+function footerView() {
+  return h('footer', { class: 'foot' },
+    h('p', { text: 'Live data can be delayed. Check station displays.' }),
+    h('p', {},
+      h('a', { href: 'https://transitous.org/sources/', target: '_blank', rel: 'noopener noreferrer' }, 'Data sources'),
+      ' · ',
+      h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer' }, '© OpenStreetMap contributors'),
+      ' · ',
+      h('a', { href: '/source' }, 'Source')
+    )
+  );
+}
+
+function pairingView() {
+  const onSubmit = async (ev) => {
+    ev.preventDefault();
+    if (S.pairBusy) return;
+    const code = String(S.pairCode || '').trim();
+    if (!code) {
+      S.pairError = 'Enter the pairing code.';
+      render();
+      return;
+    }
+    S.pairBusy = true;
+    S.pairError = '';
+    render();
+    try {
+      await api('pair', { code });
+      S.pairBusy = false;
+      S.pairCode = '';
+      resetSelection();
+      await loadAppState(true);
+    } catch (e) {
+      S.pairBusy = false;
+      if (e && e.status === 401 && e.action === 'pair') {
+        S.pairError = e.message || 'Incorrect pairing code.';
+        render();
+        return;
+      }
+      if (handleAuth(e)) return;
+      S.pairError = e.message || 'Could not pair. Try again.';
+      render();
+    }
+  };
+  return h('section', { class: 'card pair-card' },
+    h('h2', { text: 'Pair this device' }),
+    h('p', { class: 'muted small', text: 'Enter the pairing code from your Rail setup. This browser is remembered as one paired device.' }),
+    h('form', { class: 'pair-form', onsubmit: onSubmit, novalidate: true },
+      h('label', { for: 'pair-code', text: 'Pairing code' }),
+      h('input', {
+        id: 'pair-code',
+        name: 'code',
+        type: 'password',
+        autocomplete: 'off',
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+        placeholder: 'Pairing code',
+        'aria-label': 'Pairing code',
+        value: S.pairCode,
+        oninput: (ev) => { S.pairCode = ev.target.value; },
+      }),
+      h('button', { class: 'btn btn-primary', type: 'submit', disabled: S.pairBusy }, S.pairBusy ? 'Pairing…' : 'Pair')
+    ),
+    S.pairError ? h('p', { class: 'banner critical', role: 'alert', text: S.pairError }) : null
+  );
+}
+
+function loadingView() {
+  return h('section', { class: 'card center' }, h('p', { class: 'muted', role: 'status', text: 'Loading…' }));
+}
+
+function fatalView() {
+  return h('section', { class: 'card center' },
+    h('p', { class: 'banner critical', role: 'alert', text: S.fatalError || 'Service unavailable. Try again shortly.' }),
+    h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { bootApp(); } }, 'Try again')
+  );
+}
+
+function serviceNotice(text) {
+  return h('details', {class:'alert-text'},h('summary',{text:'Service notice'}),h('p',{text}));
+}
+function locationView() {
+  const fromPlace = getPlace(S.from);
+  const originNote = fromPlace
+    ? (S.originKind === 'located'
+        ? 'Using your device location, matched on this device to a saved place within 1 km.'
+        : S.originKind === 'remembered'
+          ? 'Using the place remembered in this browser.'
+          : 'Chosen manually.')
+    : 'Choose where you are below, or use your location. Location is only checked on this device.';
+  const targetPlaces = TARGETS.map((id) => getPlace(id)).filter(Boolean);
+  return h('section', { class: 'card loc-card' },
+    h('div', { class: 'section-head' },
+      h('h2', { text: 'Your journey' }),
+      S.from ? h('span', { class: 'badge', text: placeName(S.from) }) : null
+    ),
+    !S.from ? h('p', { class: 'muted small', text: originNote }) : null,
+    h('div', { class: 'loc-actions' },
+      h('button', {
+        class: 'btn btn-primary',
+        type: 'button',
+        disabled: S.geo === 'locating',
+        onclick: locate,
+      }, S.geo === 'locating' ? 'Locating…' : 'Use my location'),
+      S.originKind === 'located' && fromPlace ? h('span', { class: 'badge badge-ok', text: 'Within 1 km' }) : null
+    ),
+    S.locMsg ? h('p', { class: 'inline-msg', role: 'status', text: S.locMsg }) : null,
+    h('div', { class: 'field' },
+      h('div', { class: 'label', text: 'Origin' }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Origin' },
+        S.places.map((p) => h('button', {
+          class: 'chip',
+          type: 'button',
+          'aria-pressed': S.from === p.id ? 'true' : 'false',
+          onclick: () => pickOrigin(p.id),
+        }, p.name))
+      )
+    ),
+    h('div', { class: 'field' },
+      h('div', { class: 'label', text: 'Destination' }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Destination' },
+        targetPlaces.map((p) => {
+          const disabled = S.from === p.id;
+          return h('button', {
+            class: 'chip chip-target',
+            type: 'button',
+            disabled,
+            'aria-pressed': S.to === p.id ? 'true' : 'false',
+            title: disabled ? 'You are already here' : null,
+            onclick: () => pickTarget(p.id),
+          }, p.name);
+        })
+      ),
+      !S.to ? h('p', { class: 'hint', text: S.from ? 'Choose a destination above.' : 'Choose an origin first, or pick a destination now.' }) : null
+    ),
+    h('label', {class:'check'},h('input',{type:'checkbox',checked:LS.get('rail_auto')==='1',onchange:e=>{LS.set('rail_auto',e.target.checked?'1':'0');if(e.target.checked)locate();}}),'Locate on open'),
+    h('label', { class: 'check' },
+      h('input', {
+        id: 'remember',
+        type: 'checkbox',
+        checked: S.remember,
+        onchange: (ev) => toggleRemember(ev.target.checked),
+      }),
+      h('span', { class: 'check-body' },
+        h('span', { class: 'check-title', text: 'Remember this location' }),
+        null
+      )
+    )
+  );
+}
+
+function boardButton(leg, route, index, fresh) {
+  const t = effTimes(leg, !fresh);
+  const now = Date.now();
+  const cancelled = !!leg.cancelled;
+  const past = Number.isFinite(t.arr) && t.arr <= now;
+  const disabled = S.boardBusy || cancelled || past || !leg.trip;
+  const label = cancelled ? 'Cancelled' : (past ? 'Departed' : 'Board');
+  const line = leg.line || 'service';
+  return h('button', {
+    class: 'btn btn-board',
+    type: 'button',
+    disabled,
+    title: cancelled ? 'Service cancelled' : (past ? 'Already arrived' : 'Follow this train'),
+    'aria-label': cancelled ? `${line} cancelled` : (past ? `${line} departed` : `Board ${line} at ${fmtTime(t.dep)}`),
+    onclick: () => board(route, index),
+  }, label);
+}
+
+function legView(leg, opts) {
+  const route = opts.route;
+  const index = opts.index;
+  const fresh = opts.fresh !== false;
+  const t = effTimes(leg, !fresh);
+  if (isWalk(leg)) {
+    return h('div', { class: 'leg walk' },
+      h('div', { class: 'leg-top' },
+        h('span', { class: 'mode mode-walk', text: 'Walk' }),
+        h('span', { class: 'leg-line', text: `${fmtDur(t.arr - t.dep)} walk` }),
+        h('span', { class: 'leg-times', text: `${fmtTime(t.dep)}–${fmtTime(t.arr)}` })
+      ),
+      leg.from || leg.to
+        ? h('div', { class: 'muted small leg-walk-route', text: [leg.from, leg.to].filter(Boolean).join(' → ') })
+        : null
+    );
+  }
+  const mode = modeOf(leg);
+  const delay = delayMinutes(leg, fresh);
+  const badges = [];
+  if (leg.cancelled) badges.push(h('span', { class: 'badge badge-late', text: 'Cancelled' }));
+  else if (!fresh) badges.push(h('span', { class: 'badge', text: 'Scheduled' }));
+  else badges.push(h('span', { class: 'badge ' + (leg.live ? 'badge-live' : ''), text: leg.live ? 'Live' : 'Scheduled' }));
+  if (delay > 0) badges.push(h('span', { class: 'badge badge-late', text: `+${delay} min` }));
+  else if (delay < 0) badges.push(h('span', { class: 'badge', text: `${-delay} min early` }));
+  return h('div', { class: 'leg transit' + (leg.cancelled ? ' cancelled' : '') },
+    h('div', { class: 'leg-top' },
+      h('span', { class: 'mode mode-' + mode.key, text: mode.label }),
+      h('span', { class: 'leg-line', text: `${leg.line || 'Service'}${leg.head ? ' → ' + leg.head : ''}` }),
+      h('span', { class: 'leg-times', text: `${fmtTime(t.dep)}–${fmtTime(t.arr)}` })
+    ),
+    h('div', { class: 'leg-stations' },
+      h('div', { class: 'rail-dots', 'aria-hidden': 'true' },
+        h('span', { class: 'dot' }),
+        h('span', { class: 'dash' }),
+        h('span', { class: 'dot end' })
+      ),
+      h('div', { class: 'station-list' },
+        h('div', { class: 'station-row' },
+          h('span', { class: 'station-name', text: leg.from || '—' }),
+          leg.platform ? h('span', { class: 'platform', text: `Platform ${leg.platform}` }) : null
+        ),
+        h('div', { class: 'station-row' },
+          h('span', { class: 'station-name', text: leg.to || '—' }),
+          leg.arrivalPlatform ? h('span', { class: 'platform', text: `Arr. platform ${leg.arrivalPlatform}` }) : null
+        )
+      )
+    ),
+    h('div', { class: 'leg-foot' },
+      h('div', { class: 'badges' }, badges),
+      boardButton(leg, route, index, fresh)
+    ),
+    leg.alert ? serviceNotice(leg.alert) : null
+  );
+}
+
+function transferView(prevLeg, nextLeg, fresh) {
+  if (!prevLeg || !nextLeg || isWalk(prevLeg) || isWalk(nextLeg)) return null;
+  const a = effTimes(prevLeg, !fresh).arr;
+  const d = effTimes(nextLeg, !fresh).dep;
+  if (!Number.isFinite(a) || !Number.isFinite(d)) return null;
+  const buffer = d - a;
+  const station = nextLeg.from || prevLeg.to || '';
+  if (nextLeg.cancelled) {
+    return h('div', { class: 'transfer critical', role: 'alert', text: `${nextLeg.line || 'Next service'} is cancelled.` });
+  }
+  if (prevLeg.cancelled) {
+    return h('div', { class: 'transfer critical', role: 'alert', text: `${nextLeg.line || 'Next service'} may not be reachable: the previous train is cancelled.` });
+  }
+  if (buffer < 0) {
+    return h('div', { class: 'transfer critical', role: 'alert', text: `Missed connection · ${nextLeg.line || 'next service'} departs ${fmtTime(d)}${station ? ' from ' + station : ''}.` });
+  }
+  if (buffer < 5 * 60000) {
+    return h('div', { class: 'transfer warn', text: `Tight transfer · ${fmtInPlain(buffer)} at ${station}` });
+  }
+  return h('div', { class: 'transfer', text: `${fmtDur(buffer)} to change at ${station}` });
+}
+
+function routeView(route) {
+  if (!route || !Array.isArray(route.legs) || !route.legs.length) return null;
+  const legs = route.legs;
+  const first = legs[0];
+  const last = legs[legs.length - 1];
+  const start = Number.isFinite(route.start) ? route.start : effTimes(first, false).dep;
+  const end = Number.isFinite(route.end) ? route.end : effTimes(last, false).arr;
+  const transit = legs.filter((l) => !isWalk(l));
+  const changes = Math.max(0, transit.length - 1);
+  const dest = getPlace(route.to) || getPlace(S.to);
+  const body = h('div', { class: 'route-body' });
+  let prevTransit = null;
+  legs.forEach((leg, idx) => {
+    if (!isWalk(leg) && prevTransit) {
+      const tr = transferView(prevTransit, leg, true);
+      if (tr) body.append(tr);
+    }
+    body.append(legView(leg, { route, index: idx, fresh: true }));
+    if (!isWalk(leg)) prevTransit = leg;
+  });
+  const destName = dest && dest.name ? dest.name : '';
+  return h('article', { class: 'route-card', 'aria-label': `Journey departing ${fmtTime(start)}` },
+    h('div', { class: 'route-head' },
+      h('div', { class: 'route-times' },
+        h('strong', { text: `${fmtTime(start)} – ${fmtTime(end)}` }),
+        h('span', { class: 'muted small', text: fmtDur(end - start) })
+      ),
+      h('div', { class: 'route-meta' },
+        h('div', { text: changes ? `${changes} change${changes === 1 ? '' : 's'}` : 'Direct' }),
+        destName ? h('div', { text: `to ${destName}` }) : null
+      )
+    ),
+    h('div',{class:'route-summary', text:transit.map(l=>l.line).join(' → ')}),
+    body
+  );
+}
+
+function planView() {
+  const hasPair = !!(S.from && S.to && S.from !== S.to && getPlace(S.from));
+  const wrap = h('section', { class: 'plan', 'aria-busy': S.busy ? 'true' : 'false' });
+  const title = S.to ? `Journeys to ${placeName(S.to)}` : 'Journeys';
+  wrap.append(h('div', { class: 'section-head' },
+    h('h2', { text: title }),
+    h('button', {
+      class: 'btn btn-ghost btn-sm',
+      type: 'button',
+      disabled: S.busy || !hasPair,
+      onclick: () => plan(),
+    }, S.busy ? 'Updating…' : 'Refresh')
+  ));
+  if (S.planError) {
+    wrap.append(h('div', { class: 'banner critical', role: 'alert', text: S.planError }));
+  } else if (S.planStale) {
+    wrap.append(h('div', { class: 'banner warn', role: 'status', text: 'Could not refresh. Showing earlier journeys.' }));
+  }
+  if (S.boardError) wrap.append(h('div', { class: 'banner critical', role: 'alert', text: S.boardError }));
+  if (!hasPair) {
+    let msg;
+    if (!S.from) msg = 'Choose where you are above to see journeys.';
+    else if (!S.to) msg = 'Choose a destination above to see journeys.';
+    else msg = 'Choose a different destination above.';
+    wrap.append(h('div', { class: 'card empty' }, h('p', { class: 'muted', text: msg })));
+    return wrap;
+  }
+  if (S.busy && !S.routes.length && !S.planError) {
+    wrap.append(h('div', { class: 'card empty' }, h('p', { class: 'muted', role: 'status', text: 'Finding journeys…' })));
+    return wrap;
+  }
+  const cards = S.routes.map((r) => routeView(r)).filter(Boolean);
+  if (!cards.length && !S.planError) {
+    wrap.append(h('div', { class: 'card empty' },
+      h('p', { text: 'No local journeys found.' }),
+      h('p', { class: 'muted small', text: 'Try refreshing or choosing another place.' })
+    ));
+  } else {
+    for (const c of cards) wrap.append(c);
+    if (S.at && cards.length) {
+      wrap.append(h('p', { class: 'muted small updated', text: `Updated ${fmtTime(S.at)}` }));
+    }
+  }
+  return wrap;
+}
+
+function nextTransit(a) {
+  const legs = a.route.legs;
+  for (let j = a.index + 1; j < legs.length; j += 1) {
+    if (!isWalk(legs[j])) return { leg: legs[j], index: j };
+  }
+  return null;
+}
+
+function activeRisk(leg, next, stale) {
+  const t = effTimes(leg, stale);
+  if (leg.cancelled) {
+    return { level: 'critical', title: 'Train cancelled', text: 'This service is cancelled. Replan or board another leg below.' };
+  }
+  const delay = delayMinutes(leg, !stale);
+  if (next) {
+    const nt = effTimes(next, stale);
+    const station = next.from || leg.to || 'your stop';
+    if (next.cancelled) {
+      return { level: 'critical', title: 'Connection cancelled', text: `${next.line || 'The next service'} from ${station} is cancelled.` };
+    }
+    if (Number.isFinite(t.arr) && Number.isFinite(nt.dep)) {
+      const buffer = nt.dep - t.arr;
+      if (buffer < 0) {
+        return { level: 'critical', title: 'Connection missed', text: `You arrive after the ${next.line || 'next'} departs ${station} at ${fmtTime(nt.dep)}. Replan below.` };
+      }
+      if (buffer < 5 * 60000) {
+        return { level: 'warn', title: 'Tight transfer', text: `Only ${fmtInPlain(buffer)} to change at ${station} for the ${next.line || 'next'}${next.platform ? ' from platform ' + next.platform : ''}.` };
+      }
+      if (delay >= 3) {
+        return { level: 'warn', title: `Late by ${delay} min`, text: `Arrival at ${leg.to || 'your stop'} is ${delay} min later than scheduled.` };
+      }
+      return { level: 'ok', title: 'On track', text: `${fmtDur(buffer)} to change at ${station}.` };
+    }
+  }
+  if (delay >= 3) {
+    return { level: 'warn', title: `Late by ${delay} min`, text: `Arrival at ${leg.to || 'your stop'} is ${delay} min later than scheduled.` };
+  }
+  return { level: 'ok', title: 'On track', text: next ? `Next ride departs ${fmtTime(effTimes(next, stale).dep)}.` : 'This is your final ride.' };
+}
+
+function activeTiming(t, now) {
+  const parts = [];
+  if (Number.isFinite(t.dep)) {
+    if (t.dep > now) parts.push(`Departs ${fmtIn(t.dep - now)}`);
+    else parts.push(`Departed ${fmtTime(t.dep)}`);
+  }
+  if (Number.isFinite(t.arr)) {
+    if (t.arr > now) parts.push(`Arrives ${fmtIn(t.arr - now)}`);
+    else parts.push(`Arrived ${fmtTime(t.arr)}`);
+  }
+  return parts.join(' · ');
+}
+
+function activeView() {
+  const a = validActive(S.active);
+  if (!a) return null;
+  const legs = a.route.legs;
+  const leg = legs[a.index];
+  const stale = !!a.stale;
+  const fresh = !stale;
+  const t = effTimes(leg, stale);
+  const now = Date.now();
+  const nextInfo = nextTransit(a);
+  const next = nextInfo ? nextInfo.leg : null;
+  const nt = next ? effTimes(next, stale) : null;
+  const delay = delayMinutes(leg, fresh);
+  const risk = activeRisk(leg, next, stale);
+  const mode = modeOf(leg);
+  const lineText = isWalk(leg) ? 'Walk' : `${leg.line || 'Service'}${leg.head ? ' → ' + leg.head : ''}`;
+  const badgeText = stale ? 'Scheduled (stale)' : (leg.live && !leg.cancelled ? 'Live' : 'Scheduled');
+  const badgeClass = stale ? 'badge-stale' : (leg.live && !leg.cancelled ? 'badge-live' : '');
+
+  let nextBlock;
+  if (next) {
+    const subParts = [];
+    if (next.from) subParts.push(next.from);
+    if (next.platform) subParts.push(`Platform ${next.platform}`);
+    if (Number.isFinite(nt.dep)) subParts.push(nt.dep > now ? fmtIn(nt.dep - now) : `Departs ${fmtTime(nt.dep)}`);
+    nextBlock = h('div', { class: 'next-block' },
+      h('div', { class: 'eyebrow', text: 'Next ride' }),
+      h('div', { class: 'next-body' },
+        h('div', { class: 'next-main' },
+          h('span', { class: 'leg-line', text: `${next.line || 'Service'}${next.head ? ' → ' + next.head : ''}` }),
+          next.cancelled
+            ? h('span', { class: 'badge badge-late', text: 'Cancelled' })
+            : h('span', { class: 'leg-times', text: `${fmtTime(nt.dep)}–${fmtTime(nt.arr)}` })
+        ),
+        h('div', { class: 'next-sub muted small', text: subParts.join(' · ') }),
+        next.cancelled ? h('div', { class: 'next-sub' }, h('span', { class: 'badge badge-late', text: 'Next connection cancelled' })) : null,
+        next.alert ? serviceNotice(next.alert) : null
+      )
+    );
+  } else {
+    nextBlock = h('div', { class: 'next-block' },
+      h('div', { class: 'eyebrow', text: 'Next ride' }),
+      h('p', { class: 'next-sub muted small', text: 'No further train on this journey. This is your final leg.' })
+    );
+  }
+
+  const laterRows = [];
+  for (let j = a.index + 1; j < legs.length; j += 1) {
+    const other = legs[j];
+    if (isWalk(other)) continue;
+    const ot = effTimes(other, stale);
+    laterRows.push(h('div', { class: 'later-row' },
+      h('div', { class: 'later-info' },
+        h('div', { class: 'later-line', text: `${other.line || 'Service'}${other.head ? ' → ' + other.head : ''}` }),
+        h('div', { class: 'muted small', text: `${fmtTime(ot.dep)} from ${other.from || '—'}${other.platform ? ' · Platform ' + other.platform : ''}${other.cancelled ? ' · Cancelled' : ''}` })
+      ),
+      boardButton(other, a.route, j, fresh)
+    ));
+  }
+
+  return h('section', { class: 'card active-card', 'aria-label': 'Active journey' },
+    h('div', { class: 'active-top' },
+      h('div', {},
+        h('div', { class: 'eyebrow', text: leg.cancelled ? 'Cancelled service' : 'Following' }),
+        h('h2', { class: 'active-title', text: lineText })
+      ),
+      h('span', { class: 'badge ' + badgeClass, text: badgeText })
+    ),
+    stale ? h('div', { class: 'banner warn', role: 'status', text: 'Live data is unavailable. Showing scheduled times.' }) : null,
+    leg.cancelled ? h('div', { class: 'banner critical', role: 'alert', text: 'This service is cancelled. Replan or board another leg.' }) : null,
+    h('div', { class: 'active-stops' },
+      h('div', { class: 'stop-row' },
+        h('div', { class: 'stop-main' },
+          h('div', { class: 'stop-label', text: 'Board' }),
+          h('div', { class: 'stop-name', text: leg.from || '—' })
+        ),
+        h('div', { class: 'stop-side' },
+          h('span', { class: 'stop-time', text: fmtTime(t.dep) }),
+          leg.platform ? h('span', { class: 'platform', text: `Platform ${leg.platform}` }) : null
+        )
+      ),
+      h('div', { class: 'stop-row' },
+        h('div', { class: 'stop-main' },
+          h('div', { class: 'stop-label', text: 'Get off' }),
+          h('div', { class: 'stop-name', text: leg.to || '—' })
+        ),
+        h('div', { class: 'stop-side' },
+          h('span', { class: 'stop-time', text: fmtTime(t.arr) }),
+          leg.arrivalPlatform ? h('span', { class: 'platform', text: `Platform ${leg.arrivalPlatform}` }) : null
+        )
+      )
+    ),
+    h('div', { class: 'active-meta' },
+      h('span', { text: activeTiming(t, now) }),
+      delay > 0 ? h('span', { class: 'badge badge-late', text: `${delay} min late` }) : (delay < 0 ? h('span', { class: 'badge', text: `${-delay} min early` }) : null)
+    ),
+    leg.alert ? serviceNotice(leg.alert) : null,
+    nextBlock,
+    h('div', { class: 'risk ' + risk.level, role: 'status' },
+      h('span', { class: 'risk-dot', 'aria-hidden': 'true' }),
+      h('div', {},
+        h('div', { class: 'risk-title', text: risk.title }),
+        h('div', { class: 'risk-text', text: risk.text })
+      )
+    ),
+    S.stateError ? h('div', { class: 'banner warn', role: 'status', text: 'Could not check for updates. Retrying automatically.' }) : null,
+    S.boardError ? h('div', { class: 'banner critical', role: 'alert', text: S.boardError }) : null,
+    h('div', { class: 'row action-row' },
+      h('button', {
+        class: 'btn',
+        type: 'button',
+        disabled: S.missedBusy,
+        onclick: () => missed(),
+      }, S.missedBusy ? 'Finding…' : 'Missed connection — replan'),
+      h('button', {
+        class: 'btn btn-danger',
+        type: 'button',
+        disabled: S.stopBusy,
+        onclick: stopActive,
+      }, S.stopBusy ? 'Stopping…' : 'Stop following')
+    ),
+    laterRows.length
+      ? h('div', { class: 'later' },
+          h('h3', { text: 'Later legs' }),
+          h('p', { class: 'muted small', text: 'Board explicitly if you change trains.' }),
+          laterRows
+        )
+      : null
+  );
+}
+
+function missedView() {
+  if (!S.active) return null;
+  if (S.missedFor !== identity(S.active)) return null;
+  const leg = S.active.route.legs[S.active.index];
+  const wrap = h('section', { class: 'missed' });
+  wrap.append(h('div', { class: 'section-head' },
+    h('h2', { text: 'Later journeys' }),
+    S.missedAt ? h('span', { class: 'muted small', text: `Updated ${fmtTime(S.missedAt)}` }) : null
+  ));
+  wrap.append(h('p', { class: 'muted small', text: `From ${(leg && leg.to) || 'your current stop'} from the time your current ride arrives.` }));
+  if (S.missedError) {
+    wrap.append(h('div', { class: 'banner critical', role: 'alert', text: S.missedError }));
+    return wrap;
+  }
+  if (!S.missedLoaded) return wrap;
+  if (!S.missedRoutes.length) {
+    wrap.append(h('div', { class: 'card empty' },
+      h('p', { text: 'No later local journeys found.' }),
+      h('p', { class: 'muted small', text: 'Your current journey is still followed until you board or stop.' })
+    ));
+    return wrap;
+  }
+  for (const r of S.missedRoutes) {
+    const card = routeView(r);
+    if (card) wrap.append(card);
+  }
+  wrap.append(h('p', { class: 'muted small', text: 'Your current journey stays active until you board another service or stop.' }));
+  return wrap;
+}
+
+function notificationsView() {
+  const supported = pushSupported();
+  return h('section', { class: 'card notif-card' },
+    h('div', { class: 'section-head' },
+      h('h2', { text: 'Travel alerts' }),
+      h('span', { class: 'badge ' + (S.subscribed ? 'badge-ok' : ''), text: S.subscribed ? 'On' : 'Off' })
+    ),
+    h('p', { class: 'muted small', text: 'Push warnings for delays, platform changes, tight transfers and your stop while you follow a journey.' }),
+    !supported
+      ? h('p', { class: 'inline-msg', text: 'Push notifications are not supported in this browser. On iPhone, add Rail to your Home Screen first.' })
+      : null,
+    h('div', { class: 'row' },
+      !S.subscribed && supported
+        ? h('button', { class: 'btn btn-primary', type: 'button', disabled: S.pushBusy, onclick: enableAlerts }, S.pushBusy ? 'Enabling…' : 'Enable alerts')
+        : null,
+      S.subscribed
+        ? h('button', { class: 'btn', type: 'button', disabled: S.pushBusy, onclick: testAlerts }, S.pushBusy ? 'Working…' : 'Send test')
+        : null,
+      S.subscribed
+        ? h('button', { class: 'btn btn-ghost', type: 'button', disabled: S.pushBusy, onclick: disableAlerts }, S.pushBusy ? 'Working…' : 'Disable alerts')
+        : null
+    ),
+    !S.subscribed && !supported
+      ? h('button', { class: 'btn', type: 'button', disabled: true }, 'Enable alerts')
+      : null,
+    S.notifMsg ? h('p', { class: 'inline-msg' + (S.notifErr ? ' error' : ''), role: S.notifErr ? 'alert' : 'status', text: S.notifMsg }) : null
+  );
+}
+
+function mainView() {
+  const wrap = h('div', {});
+  if (S.active) {
+    const av = activeView();
+    if (av) wrap.append(av);
+    const mv = missedView();
+    if (mv) wrap.append(mv);
+  } else {
+    wrap.append(locationView());
+    wrap.append(planView());
+  }
+  const alerts = h('details', {class:'settings',open:!!S.settingsOpen,ontoggle:e=>{if(e.target.isConnected)S.settingsOpen=e.target.open;}},h('summary',{text:'Travel alerts · '+(S.subscribed?'On':'Off')}),notificationsView());
+  wrap.prepend(alerts);
+  return wrap;
+}
+
+function render() {
+  if (!appEl) return;
+  const dir = directionId();
+  const key = S.view + '|' + (S.active ? identity(S.active) : `plan|${S.from || ''}|${S.to || ''}`);
+  const keepY = key === lastRenderKey ? window.scrollY : 0;
+  lastRenderKey = key;
+  appEl.className = dir ? 'to-' + dir : '';
+  appEl.setAttribute('aria-busy', (S.view === 'loading' || S.busy) ? 'true' : 'false');
+  let main;
+  if (S.view === 'pair') main = pairingView();
+  else if (S.view === 'fatal') main = fatalView();
+  else if (S.view === 'app') main = mainView();
+  else main = loadingView();
+  appEl.replaceChildren(
+    headerView(),
+    h('main', { class: 'main' }, main),
+    footerView()
+  );
+  if (keepY) window.scrollTo(0, keepY);
+}
+
+/* ---------- boot ---------- */
+
+async function loadAppState(reset) {
+  const st = await api('state', {});
+  applyState(st);
+  S.view = 'app';
+  if (reset) {
+    resetSelection();
+    if (S.active && S.active.route) {
+      const activeTarget = targetIdOf(S.active.route.to);
+      if (activeTarget) { S.to = activeTarget; S.lastTarget = activeTarget; }
+    } else {
+      applySavedSelection();
+    }
+  }
+  render();
+  startPolling();
+  if (reset && !S.active && LS.get('rail_auto')==='1') return locate();
+  if (!S.active && S.from && S.to && S.from !== S.to && getPlace(S.from)) plan();
+}
+
+async function bootApp() {
+  S.view = 'loading';
+  S.fatalError = '';
+  S.remember = LS.get(LS_REMEMBER) === '1';
+  if ('serviceWorker' in navigator) {
+    try {
+      navigator.serviceWorker.register('/sw.js').then((reg) => { S.reg = reg; }).catch(() => {});
+    } catch (_) {}
+  }
+  render();
+  try {
+    await loadAppState(true);
+  } catch (e) {
+    if (handleAuth(e)) return;
+    S.view = 'fatal';
+    S.fatalError = e.message || 'Service unavailable. Try again shortly.';
+    render();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) resume();
+});
+window.addEventListener('online', resume);
+window.addEventListener('pageshow', (ev) => {
+  if (ev.persisted) resume();
+});
+
+initTheme();
+bootApp();
+</script>
+</body>
+</html>
